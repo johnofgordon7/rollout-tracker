@@ -1,4 +1,5 @@
 import type { Snapshot } from "@shared/schema";
+import { applyConfirmed } from "@/lib/confirmed";
 import { saveCheck, type Check, type CheckVia } from "@/lib/store";
 
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -12,7 +13,12 @@ export async function runSync(published: Snapshot, buf: ArrayBuffer, meta: { via
   const sheet = readSheet(wb, today);
   if (!sheet.rows.size) throw new Error('No rows for the planned markets were found on the "Sales Pipeline" sheet.');
   const { data, ...result } = applySheet(published, sheet, { today });
-  const check: Check = { v: 1, baseGeneratedAt: published.generatedAt, checkedAt: new Date().toISOString(), ...meta, result, data };
+  const conf: any[] = ((published as any).confirmed) || [];
+  const fixed = applyConfirmed(data, conf);
+  // a confirmed status is not a spreadsheet change: drop the flip-back the sheet would otherwise show
+  const isConf = (label: string, field: string) => conf.some((c) => label.toLowerCase() === `${c.operator} · ${c.market}`.toLowerCase() && ["liveStatus", "goLiveDate", "salesStatus"].includes(field));
+  result.changes = result.changes.filter((c: any) => !isConf(c.label, c.field));
+  const check: Check = { v: 1, baseGeneratedAt: published.generatedAt, checkedAt: new Date().toISOString(), ...meta, result, data: fixed };
   saveCheck(check);
   return check;
 }

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import type { Snapshot } from "@shared/schema";
 import type { SyncResult } from "@shared/sync";
+import { loadConfirmed, applyConfirmed } from "@/lib/confirmed";
 
 export type CheckVia = "SharePoint" | "file";
 export type Check = {
@@ -45,7 +46,9 @@ export function usePublished() {
     queryFn: async () => {
       const r = await fetch("./data.json", { cache: "no-cache" });
       if (!r.ok) throw new Error(`Could not load data.json (HTTP ${r.status})`);
-      return r.json();
+      const snap: Snapshot = await r.json();
+      const confirmed = await loadConfirmed();
+      return { ...applyConfirmed(snap, confirmed), confirmed } as Snapshot;
     },
   });
 }

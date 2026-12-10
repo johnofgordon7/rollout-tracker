@@ -1,0 +1,6 @@
+{
+  "note": "Statuses confirmed by management that the spreadsheet doesn't yet show. They are applied after every spreadsheet check. Remove an entry once the spreadsheet has the real go-live date.",
+  "deals": [
+    { "operator": "Loto Quebec", "market": "Quebec", "liveStatus": "Live", "goLiveDate": "2026-12-10", "note": "Confirmed 100% live by John Gordon, 10 Dec 2026. Actual go-live date to be added to the spreadsheet." }
+  ]
+}
