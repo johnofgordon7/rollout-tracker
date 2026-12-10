@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.vite/
+
+# Never commit the live database or the raw spreadsheet; the published data is client/public/data.json
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+sync/
+*.xlsx
+
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
+qa/tmp/
